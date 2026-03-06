@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Pizzaria Locapricho — Cardápio Digital</title>
+  <meta name="description" content="Peça sua pizza premium online! Delivery e retirada. As melhores pizzas da cidade.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍕</text></svg>">
+</head>
+
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-name">Locapricho</span>
+        <span class="logo-sub">Pizzaria Premium</span>
+      </div>
+      <button class="cart-btn" id="cartBtn" onclick="openCart()">
+        <span class="cart-icon">🛒</span>
+        <span class="cart-count" id="cartCountHeader">0</span>
+        <span class="cart-total-header" id="cartTotalHeader">R$ 0,00</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero" id="heroSection">
+    <!-- Layer 1: Glow backgrounds animados -->
+    <div class="hero__glow hero__glow--gold"></div>
+    <div class="hero__glow hero__glow--red"></div>
+
+    <!-- Layer 2: Partículas de luz -->
+    <div class="hero__particles" id="heroParticles"></div>
+
+    <!-- Layer 3: Conteúdo -->
+    <div class="hero__content">
+      <div class="hero__eyebrow">
+        <span class="hero__eyebrow-dot"></span>
+        Aberto agora • Delivery até 45 min
+      </div>
+
+      <h1 class="hero__title">
+        <span class="hero__title-line1">A Pizza que</span>
+        <span class="hero__title-line2">Você Merece</span>
+      </h1>
+
+      <p class="hero__sub">Massa artesanal, ingredientes premium e entrega que respeita o seu tempo.</p>
+
+      <div class="hero__stats">
+        <div class="hero__stat">
+          <span class="hero__stat-icon">⭐</span>
+          <div>
+            <div class="hero__stat-value" data-target="4.9" data-decimal="1">0</div>
+            <div class="hero__stat-label">Avaliação</div>
+          </div>
+        </div>
+        <div class="hero__stat-divider"></div>
+        <div class="hero__stat">
+          <span class="hero__stat-icon">🍕</span>
+          <div>
+            <div class="hero__stat-value" data-target="2000" data-suffix="k+">0</div>
+            <div class="hero__stat-label">Pedidos</div>
+          </div>
+        </div>
+        <div class="hero__stat-divider"></div>
+        <div class="hero__stat">
+          <span class="hero__stat-icon">🛵</span>
+          <div>
+            <div class="hero__stat-value" data-target="45" data-suffix="min">0</div>
+            <div class="hero__stat-label">Entrega</div>
+          </div>
+        </div>
+      </div>
+
+      <button class="hero__cta" onclick="scrollToSection('pizzas')">
+        <span>Ver Cardápio</span>
+        <span class="hero__cta-arrow">↓</span>
+      </button>
+    </div>
+
+    <!-- Faixa de pizzas deslizante -->
+    <div class="hero__strip-wrap">
+      <div class="hero__strip" id="heroStrip"></div>
+    </div>
+  </section>
+
+  <!-- CATEGORY NAV -->
+  <nav class="cat-nav" id="catNav">
+    <div class="cat-nav-inner" id="catNavInner"></div>
+  </nav>
+
+  <!-- MAIN MENU -->
+  <main class="main" id="mainContent"></main>
+
+  <!-- FLOATING CART BAR -->
+  <div class="floating-bar" id="floatingBar">
+    <button class="floating-bar-btn" onclick="openCart()">
+      <div class="floating-bar-left">
+        <span class="floating-bar-count" id="floatingBarCount">0</span>
+        <span>Ver carrinho</span>
+      </div>
+      <span class="floating-bar-total" id="floatingBarTotal">R$ 0,00</span>
+    </button>
+  </div>
+
+  <!-- BORDA MODAL (bottom sheet) -->
+  <div class="modal-overlay" id="bordaModal" onclick="closeBordaModal(event)">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <h2 class="modal-title" id="bordaModalTitle">Escolha a borda</h2>
+      <p class="modal-subtitle">Personalize sua pizza</p>
+      <div class="borda-options" id="bordaOptions"></div>
+      <button class="modal-add-btn" id="bordaConfirmBtn" onclick="confirmAddPizza()">
+        Adicionar ao carrinho
+      </button>
+    </div>
+  </div>
+
+  <!-- CART DRAWER -->
+  <div class="cart-drawer-overlay" id="cartOverlay" onclick="closeCart()"></div>
+  <div class="cart-drawer" id="cartDrawer">
+    <div class="cart-header">
+      <span class="cart-header-title">🛒 Seu Pedido</span>
+      <button class="close-btn" onclick="closeCart()">✕</button>
+    </div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-footer">
+      <div class="cart-summary">
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span id="cartSubtotal">R$ 0,00</span>
+        </div>
+        <div class="summary-row" id="deliveryRow">
+          <span>Taxa de entrega</span>
+          <span id="cartDeliveryFee">R$ 7,00</span>
+        </div>
+        <div class="summary-row total">
+          <span>Total</span>
+          <span id="cartTotal">R$ 0,00</span>
+        </div>
+      </div>
+      <button class="checkout-btn" id="checkoutBtn" onclick="openCheckout()" disabled>
+        Finalizar Pedido →
+      </button>
+    </div>
+  </div>
+
+  <!-- UPSELL TOAST -->
+  <div class="upsell-toast" id="upsellToast">
+    <button class="upsell-close" onclick="closeUpsell()">✕</button>
+    <div class="upsell-title">✨ Que tal complementar?</div>
+    <div class="upsell-items" id="upsellItems"></div>
+  </div>
+
+  <!-- CHECKOUT OVERLAY -->
+  <div class="checkout-overlay" id="checkoutOverlay">
+    <div class="checkout-panel">
+      <div class="checkout-top">
+        <button class="back-btn" onclick="closeCheckout()">←</button>
+        <h1 class="checkout-h1">Finalizar Pedido</h1>
+      </div>
+
+      <!-- Resumo do pedido -->
+      <div class="checkout-summary" id="orderSummary"></div>
+
+      <!-- Dados pessoais -->
+      <div class="form-section">
+        <div class="form-section-title">Seus dados</div>
+        <div class="form-group">
+          <label class="form-label">Nome completo *</label>
+          <input type="text" class="form-input" id="fieldNome" placeholder="Seu nome" autocomplete="name">
+        </div>
+        <div class="form-group">
+          <label class="form-label">WhatsApp / Telefone *</label>
+          <input type="tel" class="form-input" id="fieldTelefone" placeholder="(99) 99999-9999" autocomplete="tel">
+        </div>
+      </div>
+
+      <!-- Forma de entrega -->
+      <div class="form-section">
+        <div class="form-section-title">Forma de entrega</div>
+        <div class="delivery-options">
+          <div class="delivery-opt selected" id="optDelivery" onclick="selectDelivery('delivery')">
+            <div class="delivery-opt-icon">🛵</div>
+            <div class="delivery-opt-name">Delivery</div>
+          </div>
+          <div class="delivery-opt" id="optRetirada" onclick="selectDelivery('retirada')">
+            <div class="delivery-opt-icon">🏠</div>
+            <div class="delivery-opt-name">Retirada</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Endereço (só delivery) -->
+      <div class="form-section" id="addressSection">
+        <div class="form-section-title">Endereço</div>
+        <div class="form-group">
+          <label class="form-label">Rua / Av. *</label>
+          <input type="text" class="form-input" id="fieldEndereco" placeholder="Rua das Flores"
+            autocomplete="street-address">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Número *</label>
+            <input type="text" class="form-input" id="fieldNumero" placeholder="123">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Bairro *</label>
+            <input type="text" class="form-input" id="fieldBairro" placeholder="Centro" autocomplete="address-level3">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Complemento</label>
+          <input type="text" class="form-input" id="fieldComplemento" placeholder="Apto, bloco... (opcional)">
+        </div>
+      </div>
+
+      <!-- Pagamento -->
+      <div class="form-section">
+        <div class="form-section-title">Forma de pagamento</div>
+        <div class="payment-options" id="paymentOptions">
+          <div class="payment-opt" id="payPix" onclick="selectPayment('pix')">
+            <div class="payment-opt-icon">📱</div>
+            <div class="payment-opt-name">PIX</div>
+            <div class="payment-opt-detail">Aprovação imediata</div>
+          </div>
+          <div class="payment-opt" id="payDinheiro" onclick="selectPayment('dinheiro')">
+            <div class="payment-opt-icon">💵</div>
+            <div class="payment-opt-name">Dinheiro</div>
+            <div class="payment-opt-detail">Na entrega</div>
+          </div>
+          <div class="payment-opt" id="payCartao" onclick="selectPayment('cartao')">
+            <div class="payment-opt-icon">💳</div>
+            <div class="payment-opt-name">Cartão</div>
+            <div class="payment-opt-detail">Na entrega</div>
+          </div>
+        </div>
+        <div class="troco-field" id="trocoField">
+          <label class="form-label">Troco para quanto? *</label>
+          <input type="number" class="form-input" id="fieldTroco" placeholder="Ex: 100">
+        </div>
+      </div>
+
+      <!-- Observações -->
+      <div class="form-section">
+        <div class="form-section-title">Observações</div>
+        <div class="form-group">
+          <textarea class="form-input form-textarea" id="fieldObs" rows="3"
+            placeholder="Alguma preferência ou instrução especial? (opcional)"
+            style="resize:vertical; min-height:80px;"></textarea>
+        </div>
+      </div>
+
+      <button class="place-order-btn" onclick="placeOrder()">
+        🚀 Confirmar Pedido
+      </button>
+    </div>
+  </div>
+
+  <!-- SUCCESS MODAL -->
+  <div class="success-overlay" id="successOverlay">
+    <div class="success-card">
+      <div class="success-icon">🎉</div>
+      <div class="success-title">Pedido Realizado!</div>
+      <div class="success-number" id="successOrderNum">#001</div>
+      <p class="success-text" id="successText">
+        Seu pedido foi enviado com sucesso!<br>
+        Em breve você receberá a confirmação.
+      </p>
+      <button class="success-ok" onclick="closeSuccess()">Fechar</button>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer style="padding: 40px 16px; text-align: center; border-top: 1px solid var(--border); margin-top: 60px;">
+    <div style="font-family: var(--font-display); color: var(--gold); margin-bottom: 8px;">Locapricho Premium</div>
+    <div style="font-size: 12px; color: var(--text-3); margin-bottom: 20px;">© 2026 Todos os direitos reservados.</div>
+    <a href="painel.html"
+      style="color: var(--text-3); text-decoration: none; font-size: 11px; opacity: 0.5; transition: opacity 0.3s;"
+      onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.5">Acessar Painel de Pedidos</a>
+  </footer>
+
+  <!-- PRINT AREA (invisível, usado para impressão via painel) -->
+  <div id="print-area"></div>
+
+  <script src="data.js"></script>
+  <script src="db.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>
